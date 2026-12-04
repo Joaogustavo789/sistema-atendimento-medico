@@ -4,6 +4,7 @@ import pool from './config/db.js'
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js'
 import appointmentRoutes from './routes/appointment.routes.js';
+import errorMiddleware from './middlewares/error.middleware.js';
 
 const app = express();
 
@@ -31,5 +32,7 @@ app.use('/api/consultas', appointmentRoutes);
 app.use((_req, res) => {
   res.status(404).json({ error: 'Rota não encontrada'})
 })
+
+app.use(errorMiddleware)
 
 export default app;
