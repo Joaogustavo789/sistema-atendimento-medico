@@ -23,6 +23,10 @@ const listUsersController = async (_req, res, next) => {
 };
 
 const getUserByIdController = async (req, res, next) => {
+  if (req.user.perfil !== 'secretaria' && String(req.user.id) !== String(req.params.id)) {
+    return res.status(403).json({ error: 'Você não tem permissão para consultar este usuário' })
+  }
+
   try {
     const user = await getUserByIdService(req.params.id);
 

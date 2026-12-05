@@ -61,10 +61,22 @@ const getUserByIdModel = async (executor, id) => {
   return rows[0] ?? null;
 }
 
+const getUserByEmailForAuthModel = async (executor, email) => {
+  const [rows] = await executor.execute(
+    `SELECT id, nome, email, senha_hash, perfil, ativo
+     FROM usuarios
+     WHERE email = ?
+    `, [email]
+  );
+
+  return rows[0] ?? null;
+};
+
 export {
   insertUserModel,
   insertDoctorModel,
   insertPatientModel,
   listUsersModel,
-  getUserByIdModel
+  getUserByIdModel,
+  getUserByEmailForAuthModel
 };

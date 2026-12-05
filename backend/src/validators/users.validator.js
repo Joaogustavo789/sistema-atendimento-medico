@@ -1,12 +1,14 @@
 import Joi from 'joi';
 
-const createUserSchema = Joi.object({
+const commonUserFields = {
   nome: Joi.string().trim().min(2).max(120).required(),
   email: Joi.string().trim().lowercase().email().max(254).required(),
   cpf: Joi.string().pattern(/^\d{11}$/).required(),
   telefone: Joi.string().trim().max(20).allow('', null),
   senha: Joi.string().min(8).max(72).required(),
-  perfil: Joi.string().valid('medico', 'secretaria', 'paciente').required(),
+}
+
+const profileFields = {
   crm: Joi.when('perfil', {
     is: 'medico',
     then: Joi.string().trim().max(20).required(),
@@ -27,12 +29,33 @@ const createUserSchema = Joi.object({
     then: Joi.date().iso().max('now').allow(null).raw(),
     otherwise: Joi.forbidden()
   })
+}
+
+const createUserSchema = Joi.object({
+  ...commonUserFields,
+  perfil: Joi.string().valid('medico', 'secretaria', 'paciente').required(),
+  ...profileFields
 }).unknown(false);
+
+const createPatientSchema = Joi.object({
+  ...commonUserFields,
+  perfil: Joi.string().valid('paciente').required(),
+  ...profileFields
+}).unknown(false);
+
+const createStaffUserSchema = Joi.object({
+  ...commonUserFields,
+  perfil: Joi.string().valid('medico', 'secretaria').required(),
+  ...profileFields
+}).unknown(false);
+
 const userIdParamsSchema = Joi.object({
   id: Joi.number().integer().positive().required()
 });
 
 export {
   createUserSchema,
+  createPatientSchema,
+  createStaffUserSchema,
   userIdParamsSchema
 };

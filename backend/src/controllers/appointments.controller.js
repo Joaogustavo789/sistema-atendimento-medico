@@ -6,7 +6,7 @@ import {
 
 const createAppointmentController = async (req, res, next) => {
   try {
-    const appointment = await createAppointmentService(req.body);
+    const appointment = await createAppointmentService(req.body, req.user);
 
     return res.status(201).json({ data: appointment });
   } catch (error) {
@@ -18,7 +18,8 @@ const updateAppointmentController = async (req, res, next) => {
   try {
     const appointment = await updateAppointmentService(
       req.params.id,
-      req.body
+      req.body,
+      req.user
     );
 
     if (!appointment) {
@@ -33,7 +34,7 @@ const updateAppointmentController = async (req, res, next) => {
 
 const cancelAppointmentController = async (req, res, next) => {
   try {
-    const appointment = await cancelAppointmentService(req.params.id);
+    const appointment = await cancelAppointmentService(req.params.id, req.user);
 
     if (!appointment) {
       return res.status(404).json({ error: 'Consulta não encontrada' });

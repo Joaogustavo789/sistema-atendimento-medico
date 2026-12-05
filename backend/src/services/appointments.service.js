@@ -24,8 +24,18 @@ const createConflictError = (message) => {
   return error;
 };
 
-const createAppointmentService = async (data) => {
+const createForbiddenError = (message) => {
+  const error = new Error(message);
+  error.statusCode = 403;
+  return error;
+}
+
+const createAppointmentService = async (data, requester) => {
   try {
+    if (requester.perfil === 'paciente' && String(data.paciente_id) !== requester.id) {
+      throw createForbiddenError('Paciente só pode agendar para si mesmo')
+    };
+
     const appointmentId = await insertAppointmentModel(pool, data);
     const appointment = await getAppointmentByIdModel(pool, appointmentId)
 
@@ -39,15 +49,23 @@ const createAppointmentService = async (data) => {
   }
 };
 
-const updateAppointmentService = async (id, data) => {
+const updateAppointmentService = async (id, data, requester) => {
   const existingAppointment = await getAppointmentByIdModel(pool, id);
 
   if (!existingAppointment) {
     return null;
   }
 
+  if (requester.perfil === 'paciente' && String(existingAppointment.paciente_id) !== requester.id) {
+    return null;
+  }
+
   if (existingAppointment.status !== 'agendada') {
     throw createConflictError('Somente consultas agendadas podem ser alteradas')
+  }
+
+  if (requester.perfil === 'paciente' && String(data.paciente_id) !== requester.id) {
+    throw createForbiddenError('Paciente não pode transferir uma consulta');
   }
 
   try {
@@ -69,10 +87,14 @@ const updateAppointmentService = async (id, data) => {
   }
 };
 
-const cancelAppointmentService = async (id) => {
+const cancelAppointmentService = async (id, requester) => {
   const existingAppointment = await getAppointmentByIdModel(pool, id);
 
   if (!existingAppointment) {
+    return null;
+  }
+
+  if (requester.perfil === 'paciente' && String(existingAppointment.paciente_id) !== requester.id) {
     return null;
   }
 
