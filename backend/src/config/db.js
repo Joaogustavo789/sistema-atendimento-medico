@@ -9,8 +9,9 @@ const pool = mysql.createPool({
   database: process.env.MYSQL_DATABASE,
   waitForConnections: true,
   connectionLimit: 10,
+  allowPublicKeyRetrieval: process.env.MYSQL_ALLOW_PUBLIC_KEY_RETRIVAL,
   queueLimit: 0,
-  dateStrings: ['DATE']
+  dateStrings: ['DATE', 'DATETIME'],
 })
 
 export default pool;
